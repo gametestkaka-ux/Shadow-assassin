@@ -1,0 +1,27 @@
+{
+"name": "Build APK",
+"on": ["push", "workflow_dispatch"],
+"jobs": {"apk": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{"uses": "actions/checkout@v4"},
+{"uses": "actions/setup-node@v4",
+"with": {"node-version": 20}},
+{"uses": "actions/setup-java@v4",
+"with": {"distribution": "temurin",
+"java-version": 17}},
+{"run": "unzip SHADOW*.zip"},
+{"run": "cd HITMAN-3D && npm install"},
+{"run": "cd HITMAN-3D && npm i three@0.149.0"},
+{"run": "mkdir -p HITMAN-3D/js/lib"},
+{"run": "cd HITMAN-3D && cp node_modules/three/build/three.min.js js/lib/"},
+{"run": "cd HITMAN-3D && npm run www"},
+{"run": "cd HITMAN-3D && npx cap add android"},
+{"run": "cd HITMAN-3D && sed -i 's/<activity/<activity android:screenOrientation=\"sensorLandscape\"/' android/app/src/main/AndroidManifest.xml"},
+{"run": "cd HITMAN-3D/android && ./gradlew assembleDebug"},
+{"uses": "actions/upload-artifact@v4",
+"with": {"name": "apk",
+"path": "HITMAN-3D/android/app/build/outputs/apk/debug/app-debug.apk"}}
+]
+}}
+}
